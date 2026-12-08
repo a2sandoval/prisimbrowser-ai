@@ -20,9 +20,10 @@ jobs:
         run: |
           xcodebuild \
             -project Prisim.xcodeproj \
-            -target Prisim \
+            -scheme Prisim \
             -configuration Release \
             -sdk iphoneos \
+            -derivedDataPath build \
             CODE_SIGN_IDENTITY="" \
             CODE_SIGNING_REQUIRED=NO \
             CODE_SIGNING_ALLOWED=NO \
@@ -31,8 +32,7 @@ jobs:
 
       - name: Verify built app
         run: |
-          APP_PATH=$(find ~/Library/Developer/Xcode/DerivedData -path "*/Build/Products/Release-iphoneos/Prisim.app" -type d | head -n 1)
-          echo "APP_PATH=$APP_PATH" >> "$GITHUB_ENV"
+          APP_PATH="build/Build/Products/Release-iphoneos/Prisim.app"
           ls -la "$APP_PATH"
           /usr/libexec/PlistBuddy -c "Print :CFBundleIdentifier" "$APP_PATH/Info.plist"
           /usr/libexec/PlistBuddy -c "Print :CFBundleShortVersionString" "$APP_PATH/Info.plist"
@@ -40,7 +40,7 @@ jobs:
 
       - name: Package unsigned IPA
         run: |
-          APP_PATH="$APP_PATH"
+          APP_PATH="build/Build/Products/Release-iphoneos/Prisim.app"
           rm -rf Payload && mkdir -p Payload
           cp -R "$APP_PATH" Payload/
           zip -qry Prisim-unsigned.ipa Payload
